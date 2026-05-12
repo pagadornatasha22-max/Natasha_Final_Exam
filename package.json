@@ -2,11 +2,11 @@
   "name": "student-system",
   "version": "1.0.0",
   "description": "",
-  "main": "server.js",
+  "main": "crud_final_exam.js",
   "type": "commonjs",
   "scripts": {
     "start": "node crud_final_exam.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon crud_final_exam.js"
   },
   "keywords": [],
   "author": "",
