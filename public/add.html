@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Student</title>
+</head>
+<body>
+
+<h2>Add Student</h2>
+
+<input id="id" placeholder="Student ID"><br><br>
+<input id="name" placeholder="Full Name"><br><br>
+<input id="course" placeholder="Course"><br><br>
+<input id="year" placeholder="Year Level"><br><br>
+<input id="email" placeholder="Email"><br><br>
+
+<button onclick="save()">Save</button>
+
+<script>
+function save(){
+    fetch("/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            student_id: document.getElementById("id").value,
+            fullname: document.getElementById("name").value,
+            course: document.getElementById("course").value,
+            year_level: document.getElementById("year").value,
+            email: document.getElementById("email").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("Student Saved Successfully!");
+        console.log(data);
+    })
+    .catch(err => {
+        console.log("ERROR:", err);
+    });
+}
+</script>
+
+</body>
+</html>

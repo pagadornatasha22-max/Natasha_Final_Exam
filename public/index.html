@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Information System</title>
+</head>
+
+<body>
+
+<h1>Student Information System</h1>
+
+<a href="add.html">Add Student</a>
+
+<h2>Student List</h2>
+
+<button onclick="load()">Load Students</button>
+
+<table border="1">
+
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Course</th>
+            <th>Year</th>
+            <th>Email</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody id="data"></tbody>
+
+</table>
+
+<script>
+
+function load(){
+    fetch("/students")
+    .then(res => res.json())
+    .then(data => {
+
+        let rows = "";
+
+        data.forEach(s => {
+            rows += `
+            <tr>
+                <td>${s.student_id}</td>
+                <td>${s.fullname}</td>
+                <td>${s.course}</td>
+                <td>${s.year_level}</td>
+                <td>${s.email}</td>
+
+                <td>
+                    <button onclick="editStudent('${s.student_id}')">Edit</button>
+                    <button onclick="deleteStudent('${s.student_id}')">Delete</button>
+                </td>
+            </tr>`;
+        });
+
+        document.getElementById("data").innerHTML = rows;
+    });
+}
+
+function deleteStudent(id){
+    fetch("/students/" + id, {
+        method: "DELETE"
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("Student Deleted");
+        load();
+    });
+}
+
+function editStudent(id){
+
+    let fullname = prompt("Enter New Name:");
+    let course = prompt("Enter New Course:");
+    let year_level = prompt("Enter New Year:");
+    let email = prompt("Enter New Email:");
+
+    fetch("/students/" + id, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            fullname,
+            course,
+            year_level,
+            email
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("Student Updated");
+        load();
+    });
+}
+
+</script>
+
+</body>
+</html>
