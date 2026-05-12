@@ -22,8 +22,16 @@ db.connect(err => {
     if (err) {
         console.log("❌ DB CONNECTION FAILED:", err);
     } else {
-        console.log("✅ CONNECTED TO AIVEN MYSQL");
+        console.log("✅ CONNECTED TO MYSQL DATABASE");
     }
+});
+
+// ================= ROOT ROUTE =================
+app.get("/", (req, res) => {
+    res.json({
+        message: "🚀 Student System API Running",
+        endpoints: ["/students", "/create-table", "/debug"]
+    });
 });
 
 // ================= CRUD =================
@@ -32,14 +40,17 @@ db.connect(err => {
 app.post("/students", (req, res) => {
     const { student_id, fullname, course, year_level, email } = req.body;
 
-    const sql = "INSERT INTO students VALUES (?,?,?,?,?)";
+    const sql = `
+        INSERT INTO students (student_id, fullname, course, year_level, email)
+        VALUES (?, ?, ?, ?, ?)
+    `;
 
     db.query(sql, [student_id, fullname, course, year_level, email], (err) => {
         if (err) {
             console.log(err);
             return res.json({ error: err });
         }
-        res.json({ message: "Student added" });
+        res.json({ message: "Student added successfully" });
     });
 });
 
@@ -48,69 +59,13 @@ app.get("/students", (req, res) => {
     db.query("SELECT * FROM students", (err, result) => {
         if (err) {
             console.log(err);
-            return res.json([]);
+            return res.json({ error: err });
         }
         res.json(result);
     });
 });
 
 // UPDATE
-app.put("/students/:id", (req, res) => {
-    const { fullname, course, year_level, email } = req.body;
-
-    const sql = `
-        UPDATE students 
-        SET fullname=?, course=?, year_level=?, email=? 
-        WHERE student_id=?
-    `;
-
-    db.query(sql, [fullname, course, year_level, email, req.params.id], (err) => {
-        if (err) return res.json(err);
-        res.json({ message: "Student Updated" });
-    });
-});
-
-// DELETE
-app.delete("/students/:id", (req, res) => {
-    db.query("DELETE FROM students WHERE student_id=?", [req.params.id], (err) => {
-        if (err) return res.json(err);
-        res.json({ message: "Student Deleted" });
-    });
-});
-
-app.get("/debug", (req, res) => {
-    db.query("SELECT * FROM students", (err, result) => {
-
-        if (err) {
-            console.log("DEBUG ERROR:", err);
-            return res.json({ error: err });
-        }
-
-        console.log("DEBUG RESULT:", result);
-        res.json(result);
-    });
-});
-
-app.get("/create-table", (req, res) => {
-    const sql = `
-        CREATE TABLE IF NOT EXISTS students (
-            student_id VARCHAR(20) PRIMARY KEY,
-            fullname VARCHAR(100),
-            course VARCHAR(100),
-            year_level VARCHAR(20),
-            email VARCHAR(100)
-        )
-    `;
-
-    db.query(sql, (err, result) => {
-        if (err) {
-            console.log(err);
-            return res.json(err);
-        }
-        res.json({ message: "Table created successfully" });
-    });
-});
-
 app.put("/students/:id", (req, res) => {
     const id = req.params.id;
     const { fullname, course, year_level, email } = req.body;
@@ -124,21 +79,54 @@ app.put("/students/:id", (req, res) => {
     db.query(sql, [fullname, course, year_level, email, id], (err) => {
         if (err) {
             console.log(err);
-            return res.json(err);
+            return res.json({ error: err });
         }
         res.json({ message: "Student updated successfully" });
     });
 });
 
+// DELETE
 app.delete("/students/:id", (req, res) => {
     const id = req.params.id;
 
     db.query("DELETE FROM students WHERE student_id=?", [id], (err) => {
         if (err) {
             console.log(err);
-            return res.json(err);
+            return res.json({ error: err });
         }
         res.json({ message: "Student deleted successfully" });
+    });
+});
+
+// DEBUG
+app.get("/debug", (req, res) => {
+    db.query("SELECT * FROM students", (err, result) => {
+        if (err) {
+            console.log(err);
+            return res.json({ error: err });
+        }
+        res.json(result);
+    });
+});
+
+// CREATE TABLE
+app.get("/create-table", (req, res) => {
+    const sql = `
+        CREATE TABLE IF NOT EXISTS students (
+            student_id VARCHAR(20) PRIMARY KEY,
+            fullname VARCHAR(100),
+            course VARCHAR(100),
+            year_level VARCHAR(20),
+            email VARCHAR(100)
+        )
+    `;
+
+    db.query(sql, (err) => {
+        if (err) {
+            console.log(err);
+            return res.json({ error: err });
+        }
+        res.json({ message: "Table created successfully" });
     });
 });
 
